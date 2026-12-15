@@ -1,25 +1,54 @@
-# Algorithmic Fairness: Mitigating Gender Bias
+# Algorithmic Fairness: Mitigating Gender Bias on the ACSIncome Dataset
 
-This repository contains the Project Work developed for the Second-Level Master's in Machine Learning and Big Data at the Università di Padova. The primary objective is to measure and mitigate systematic errors (algorithmic bias) that lead to unfair outcomes, specifically focusing on the disparity of error rates between genders.
+Project work for the Second-Level Master's in Machine Learning and Big Data, Università di Padova (2023).
 
+The project measures gender bias in income-prediction models and compares techniques to reduce it. Bias is measured as the gap between men and women in the models' error rates.
 
+## Project structure
 
-### Project Structure
+* `fairness_project.py`: the experimental pipeline.
+    * **Data ingestion**: loading and parsing the dataset in ARFF format.
+    * **Exploratory analysis**: distributions of the sensitive attributes (sex, race, place of birth) and of income.
+    * **Baseline and debiasing**: training and evaluation of the models under each technique.
+    * **Bias measurement**: per-gender metrics and comparison plots.
+* `Project_work_slides_Gianluca_Ercolani.pdf`: presentation slides (in Italian) with the framework, the dataset choice and the results.
+* `requirements.txt`: Python dependencies.
 
-* `code_project_work.py`: The main Python script containing the experimental pipeline:
-    * **Data Ingestion**: Loading and parsing the ARFF format dataset.
-    * **Exploratory Data Analysis**: Visualizing distributions for sensitive attributes like Sex, Race, and Native Country.
-    * **Model Training & Evaluation**: Training models including Gaussian Naive Bayes (GNB), Multi-Layer Perceptron (MLPC), and Support Vector Classifier (SVC).
-    * **Bias Measurement**: Plotting feature differences to compare Accuracy, Positive Rate, and Negative Rate disparities between models.
-* `Project_work_slides_Gianluca_Ercolani.pdf`: Presentation slides detailing the theoretical framework, dataset selection, and the "Debiasing by unawareness" technique.
+## Dataset
 
-### Dataset
+The experiments use **ACSIncome**, built from the 2018 American Community Survey (ACS) Public Use Microdata Sample, with about 1.66 million observations. It is a modern alternative to the classic UCI Adult dataset (48,842 observations, 1994 data).
 
-The experiments are conducted on the **ACSIncome dataset**, consisting of 48,842 observations. It serves as a modern alternative to the classic UCI Adult dataset for evaluating fairness in machine learning.
-Key protected/sensitive attributes analyzed include:
+Sensitive attributes analyzed:
+
 * `SEX`
-* `RAC1P` (Race)
-* `POBP` (Place of Birth)
+* `RAC1P` (race)
+* `POBP` (place of birth)
 
-### Results & Conclusions
-The application of the **Debiasing by unawareness** model-based technique successfully produced a reduction of the gender gap in 4 out of the 5 metrics considered. However, the study also acknowledges that this technique may fall short when other non-protected features highly correlate with the protected attribute.
+The dataset file is not included in this repository. Set `arff_file_path` in the script to your local copy before running it.
+
+## Method
+
+**Baseline**: a multi-layer perceptron (`MLPClassifier`, scikit-learn) trained on all features.
+
+**Data-based debiasing techniques**, applied to the baseline:
+
+* Debiasing by unawareness: the gender attribute is removed from the features.
+* Equalizing the number of datapoints per gender.
+* Augmenting the data with counterfactuals.
+
+**Model-based comparison**: Logistic Regression, Random Forest, Gaussian Naive Bayes, MLP and SVC are trained on the same data and compared over several training sessions.
+
+**Metrics**, computed separately for men and women: accuracy, positive rate, negative rate, true positive rate and true negative rate.
+
+## Results
+
+* Debiasing by unawareness reduced the gender gap in 4 of the 5 metrics. The literature notes that this technique falls short when other features correlate with the protected attribute.
+* Equalizing the number of datapoints reduced the gap in all the metrics, without closing it completely.
+* The model-based comparison showed notable differences in bias between models.
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+python fairness_project.py
+```
